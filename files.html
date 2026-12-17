@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}File Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">File Manager</h1>
+    <p class="page-subtitle">Sandboxed project workspace for <strong>{{ project.name }}</strong> · Main File: <code id="fmMainFileDisplay">{{ project.main_file or 'None' }}</code></p>
+  </div>
+  <div class="page-actions">
+    <label class="btn btn-red file-upload-label">
+      ⬆ Upload Files
+      <input type="file" id="fileUploadInput" multiple hidden>
+    </label>
+    <button type="button" class="btn btn-outline-red" id="newFileBtn">＋ New File</button>
+    <button type="button" class="btn btn-ghost" id="newFolderBtn">📁 New Folder</button>
+    <button type="button" class="btn btn-ghost" id="refreshFilesBtn">↻ Refresh</button>
+  </div>
+</div>
+
+<!-- Breadcrumb Bar -->
+<section class="glass-card breadcrumb-bar">
+  <div id="fileBreadcrumb" class="breadcrumb-trail">
+    <button type="button" class="crumb-btn" data-path="">root</button>
+  </div>
+</section>
+
+<!-- File Table -->
+<section class="glass-card">
+  <div class="table-responsive">
+    <table class="fa-table" id="filesTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Size</th>
+          <th>Modified</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="filesTableBody">
+        <tr>
+          <td colspan="4" class="muted-text">Loading files...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Inline Code Editor / Viewer -->
+<section class="glass-card editor-panel" id="fileEditorPanel" hidden>
+  <div class="panel-header">
+    <div>
+      <h2 id="editorFileName">Editing file</h2>
+      <span class="muted-text" id="editorFileMeta"></span>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-sm btn-ghost" id="editorCopyBtn">Copy</button>
+      <button type="button" class="btn btn-sm btn-outline-red" id="editorCopyAllBtn">Copy All</button>
+      <button type="button" class="btn btn-sm btn-red" id="saveFileBtn">Save File</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="closeEditorBtn">Close</button>
+    </div>
+  </div>
+  <div class="code-editor-wrap">
+    <button type="button" class="floating-copy-btn" id="editorFloatingCopyBtn">Copy</button>
+    <textarea id="fileEditorTextarea" class="code-textarea" spellcheck="false"></textarea>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/files.js') }}"></script>
+{% endblock %}

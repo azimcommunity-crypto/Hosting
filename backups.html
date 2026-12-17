@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Backups{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Project Backups</h1>
+    <p class="page-subtitle">Snapshots are stored in <code>storage/backups/</code> separate from live files for <strong>{{ project.name }}</strong></p>
+  </div>
+</div>
+
+<!-- Create Backup -->
+<section class="glass-card">
+  <div class="panel-header">
+    <h2>Create New Backup</h2>
+  </div>
+  <form id="createBackupForm" class="input-action-row">
+    <input type="text" id="backupNoteInput" class="fa-input" placeholder="Optional backup note (e.g. Before updating dependencies)">
+    <button type="submit" class="btn btn-red" id="createBackupBtn">＋ Create Backup</button>
+  </form>
+</section>
+
+<!-- Backups List -->
+<section class="glass-card">
+  <div class="panel-header">
+    <h2>Saved Backups</h2>
+    <button type="button" class="btn btn-sm btn-ghost" id="refreshBackupsBtn">↻ Refresh</button>
+  </div>
+  <div class="table-responsive">
+    <table class="fa-table">
+      <thead>
+        <tr>
+          <th>Backup File</th>
+          <th>Note</th>
+          <th>Size</th>
+          <th>Created</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="backupsTableBody">
+        {% for b in backups %}
+          <tr data-backup-id="{{ b.id }}">
+            <td><code>{{ b.filename }}</code></td>
+            <td>{{ b.note or '--' }}</td>
+            <td>{{ b.size_human }}</td>
+            <td>{{ b.created_at }}</td>
+            <td class="text-right">
+              <div class="table-actions">
+                <button type="button" class="btn btn-sm btn-outline-red backup-restore-btn" data-backup-id="{{ b.id }}" data-backup-name="{{ b.filename }}">Restore</button>
+                <a href="{{ url_for('api_download_backup', backup_id=b.id) }}" class="btn btn-sm btn-ghost">Download</a>
+                <button type="button" class="btn btn-sm btn-red backup-delete-btn" data-backup-id="{{ b.id }}" data-backup-name="{{ b.filename }}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="muted-text">No backups created yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

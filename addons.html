@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Addons & Packages{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Addons &amp; Dependencies</h1>
+    <p class="page-subtitle">Install approved Python or Node.js packages for <strong>{{ project.name }}</strong></p>
+  </div>
+</div>
+
+<div class="inline-alert inline-alert-info">
+  Packages are only installed when you explicitly request them. Review package names carefully before installing.
+</div>
+
+<div class="two-col-grid">
+  <!-- Python Dependencies -->
+  <section class="glass-card">
+    <div class="panel-header">
+      <h2>Python (pip)</h2>
+      <span class="runtime-chip">requirements.txt</span>
+    </div>
+
+    <form class="addon-form" data-addon-runtime="python">
+      <label class="field-label" for="pipPackagesInput">Install Python Packages</label>
+      <div class="input-action-row">
+        <input type="text" id="pipPackagesInput" class="fa-input" placeholder="e.g. requests==2.32.3 python-telegram-bot">
+        <button type="submit" class="btn btn-red">Install</button>
+      </div>
+    </form>
+
+    <div class="panel-sub-actions">
+      <button type="button" class="btn btn-outline-red install-manifest-btn" data-runtime="python" {% if not req_exists %}disabled{% endif %}>
+        Install from requirements.txt
+      </button>
+      <a href="{{ url_for('files_page') }}" class="btn btn-ghost">Edit in File Manager</a>
+    </div>
+
+    <div class="manifest-preview-box">
+      <div class="code-box-header">
+        <span>requirements.txt</span>
+        <button type="button" class="btn btn-sm btn-ghost copy-target-btn" data-copy-target="reqPreviewPre">Copy</button>
+      </div>
+      <pre id="reqPreviewPre" class="code-pre">{{ req_content if req_exists else '# requirements.txt not found in project root' }}</pre>
+    </div>
+  </section>
+
+  <!-- Node.js Dependencies -->
+  <section class="glass-card">
+    <div class="panel-header">
+      <h2>Node.js (npm)</h2>
+      <span class="runtime-chip">package.json</span>
+    </div>
+
+    <form class="addon-form" data-addon-runtime="nodejs">
+      <label class="field-label" for="npmPackagesInput">Install npm Packages</label>
+      <div class="input-action-row">
+        <input type="text" id="npmPackagesInput" class="fa-input" placeholder="e.g. express dotenv axios">
+        <button type="submit" class="btn btn-red">Install</button>
+      </div>
+    </form>
+
+    <div class="panel-sub-actions">
+      <button type="button" class="btn btn-outline-red install-manifest-btn" data-runtime="nodejs" {% if not pkg_exists %}disabled{% endif %}>
+        Run npm install (package.json)
+      </button>
+      <a href="{{ url_for('files_page') }}" class="btn btn-ghost">Edit in File Manager</a>
+    </div>
+
+    <div class="manifest-preview-box">
+      <div class="code-box-header">
+        <span>package.json</span>
+        <button type="button" class="btn btn-sm btn-ghost copy-target-btn" data-copy-target="pkgPreviewPre">Copy</button>
+      </div>
+      <pre id="pkgPreviewPre" class="code-pre">{{ pkg_content if pkg_exists else '// package.json not found in project root' }}</pre>
+    </div>
+  </section>
+</div>
+
+<!-- Installation Output -->
+<section class="glass-card">
+  <div class="panel-header">
+    <h2>Installation Output</h2>
+    <div class="page-actions">
+      <button type="button" class="btn btn-sm btn-ghost copy-target-btn" data-copy-target="addonOutputPre">Copy</button>
+      <button type="button" class="btn btn-sm btn-outline-red copy-target-btn" data-copy-target="addonOutputPre">Copy All</button>
+    </div>
+  </div>
+  <div class="console-code-wrap">
+    <button type="button" class="floating-copy-btn copy-target-btn" data-copy-target="addonOutputPre">Copy</button>
+    <pre id="addonOutputPre" class="code-pre output-pre">Ready. Package installation logs and errors will appear here.</pre>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

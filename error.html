@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ code }} · {{ title }} · {{ app_name }}</title>
+  <link rel="icon" type="image/png" href="/assets/fire_azim_logo.png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+</head>
+<body class="error-body">
+  <main class="error-card">
+    <div class="error-logo-wrap">
+      <img src="/assets/fire_azim_logo.png" alt="FIRE AZIM" class="brand-logo" onerror="this.onerror=null;this.src='/assets/fire_azim_logo.svg';">
+    </div>
+    <div class="error-code">{{ code }}</div>
+    <h1>{{ title }}</h1>
+    <p class="muted-text">{{ message }}</p>
+    <div class="error-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-red">Return to FIRE AZIM</a>
+    </div>
+  </main>
+</body>
+</html>

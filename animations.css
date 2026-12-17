@@ -1,0 +1,54 @@
+/* Approved FIRE AZIM animation timings:
+   - Logo Pulse: 2.8 seconds
+   - Logo Shine: 3.2 seconds
+   - Card Entrance: 0.6 seconds
+*/
+
+@keyframes logoPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 14px rgba(255, 30, 60, 0.4), 0 0 18px rgba(255, 30, 60, 0.45);
+    border-color: rgba(255, 30, 60, 0.85);
+  }
+  50% {
+    box-shadow: inset 0 0 24px rgba(255, 30, 60, 0.8), 0 0 34px rgba(255, 30, 60, 0.82);
+    border-color: #ff4560;
+  }
+}
+
+@keyframes logoShine {
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 8px rgba(255, 30, 60, 0.45));
+  }
+  50% {
+    filter: brightness(1.18) drop-shadow(0 0 16px rgba(255, 30, 60, 0.8));
+  }
+}
+
+@keyframes cardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spinLoader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-pulse-frame,
+  .auth-logo-img,
+  .auth-card,
+  .btn-spinner {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Manage Server{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Manage Server</h1>
+    <p class="page-subtitle">Control execution lifecycle and inspect runtime configuration for <strong>{{ project.name }}</strong></p>
+  </div>
+</div>
+
+<div class="two-col-grid">
+  <!-- Server Controls -->
+  <section class="glass-card">
+    <div class="panel-header">
+      <h2>Power Controls</h2>
+      <span class="status-badge status-{{ status_snapshot.status|lower }}" id="mgStatusBadge">
+        <span class="status-dot"></span>
+        <span id="mgStatusText">{{ status_snapshot.status }}</span>
+      </span>
+    </div>
+
+    <div class="control-stack">
+      <button type="button" class="btn btn-blue btn-lg" data-server-action="start" id="mgStartBtn">▶ Start Server</button>
+      <button type="button" class="btn btn-outline-red btn-lg" data-server-action="restart" id="mgRestartBtn">↻ Restart Server</button>
+      <button type="button" class="btn btn-red btn-lg" data-server-action="stop" id="mgStopBtn">■ Stop Server</button>
+    </div>
+
+    {% if status_snapshot.last_error %}
+      <div class="inline-alert inline-alert-error" id="mgErrorBox">
+        <strong>Last Runtime Error:</strong> {{ status_snapshot.last_error }}
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Runtime Details -->
+  <section class="glass-card">
+    <div class="panel-header">
+      <h2>Runtime Information</h2>
+      <a href="{{ url_for('settings_page') }}" class="btn btn-sm btn-ghost">Edit Settings</a>
+    </div>
+
+    <dl class="spec-list">
+      <div class="spec-row">
+        <dt>Project Name</dt>
+        <dd>{{ project.name }}</dd>
+      </div>
+      <div class="spec-row">
+        <dt>Server Node Name</dt>
+        <dd>{{ project.server_name }}</dd>
+      </div>
+      <div class="spec-row">
+        <dt>Runtime Provider</dt>
+        <dd><span class="provider-chip">{{ project.runtime_provider|upper }}</span></dd>
+      </div>
+      <div class="spec-row">
+        <dt>Runtime Engine</dt>
+        <dd>{{ project.runtime_type|upper }}</dd>
+      </div>
+      <div class="spec-row">
+        <dt>Main File</dt>
+        <dd><code>{{ project.main_file or 'Not selected' }}</code></dd>
+      </div>
+      <div class="spec-row">
+        <dt>Server Uptime</dt>
+        <dd id="mgUptime">{{ status_snapshot.uptime_human }}</dd>
+      </div>
+      <div class="spec-row">
+        <dt>Process PID</dt>
+        <dd id="mgPid">{{ status_snapshot.pid or '--' }}</dd>
+      </div>
+      <div class="spec-row">
+        <dt>Health</dt>
+        <dd id="mgHealth">{{ status_snapshot.health }}</dd>
+      </div>
+    </dl>
+  </section>
+</div>
+
+<!-- Project Activity History -->
+<section class="glass-card">
+  <div class="panel-header">
+    <h2>Recent Project Activity</h2>
+  </div>
+  <div class="activity-list">
+    {% for act in activities %}
+      <div class="activity-row">
+        <span class="activity-badge">{{ act.action }}</span>
+        <span class="activity-detail">{{ act.details }}</span>
+        <span class="activity-time">{{ act.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+      </div>
+    {% else %}
+      <p class="muted-text">No activity logged for this project yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

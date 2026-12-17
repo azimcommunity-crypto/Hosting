@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Server Overview</h1>
+    <p class="page-subtitle">Real-time status, runtime telemetry, and live console stream for <strong>{{ project.name }}</strong></p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-blue" data-server-action="start" id="ovStartBtn">▶ Start</button>
+    <button type="button" class="btn btn-outline-red" data-server-action="restart" id="ovRestartBtn">↻ Restart</button>
+    <button type="button" class="btn btn-red" data-server-action="stop" id="ovStopBtn">■ Stop</button>
+    {% if project.runtime_provider == 'railway' %}
+      <button type="button" class="btn btn-ghost" id="fetchRailwayLogsBtn">Sync Railway Logs</button>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Telemetry Grid -->
+<section class="stats-grid">
+  <article class="glass-card stat-card">
+    <span class="stat-label">SERVER STATUS</span>
+    <div class="stat-value-row">
+      <span class="status-badge status-{{ status_snapshot.status|lower }}" id="ovStatusBadge">
+        <span class="status-dot"></span>
+        <span id="ovStatusText">{{ status_snapshot.status }}</span>
+      </span>
+    </div>
+    <span class="stat-meta" id="ovHealthText">Health: {{ status_snapshot.health }}</span>
+  </article>
+
+  <article class="glass-card stat-card">
+    <span class="stat-label">RUNTIME &amp; PROVIDER</span>
+    <div class="stat-value">{{ status_snapshot.runtime_type|upper }}</div>
+    <span class="stat-meta">Provider: <strong>{{ status_snapshot.runtime_provider|upper }}</strong> · Main: <code>{{ status_snapshot.main_file or 'Unset' }}</code></span>
+  </article>
+
+  <article class="glass-card stat-card">
+    <span class="stat-label">UPTIME &amp; LAST START</span>
+    <div class="stat-value" id="ovUptime">{{ status_snapshot.uptime_human }}</div>
+    <span class="stat-meta" id="ovStartedAt">{{ status_snapshot.started_at or 'Not started yet' }}</span>
+  </article>
+
+  <article class="glass-card stat-card">
+    <span class="stat-label">CPU &amp; MEMORY</span>
+    <div class="stat-value">
+      <span id="ovCpu">{{ status_snapshot.cpu_percent ~ '%' if status_snapshot.cpu_percent is not none else '--' }}</span>
+      <span class="stat-sep">/</span>
+      <span id="ovMem">{{ status_snapshot.memory_mb ~ ' MB' if status_snapshot.memory_mb is not none else '--' }}</span>
+    </div>
+    <span class="stat-meta">Node: {{ status_snapshot.server_name }}</span>
+  </article>
+</section>
+
+<!-- Live Console Monitor -->
+<section class="glass-card console-panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Live Console Monitor</h2>
+      <span class="ws-indicator" id="wsConnectionBadge">
+        <span class="ws-dot"></span>
+        <span id="wsConnectionText">Connecting...</span>
+      </span>
+    </div>
+    <div class="console-toolbar">
+      <label class="toggle-chip">
+        <input type="checkbox" id="consoleAutoScroll" checked>
+        <span>Auto-scroll</span>
+      </label>
+      <button type="button" class="btn btn-sm btn-ghost" id="consoleCopyBtn" title="Copy latest console block">Copy</button>
+      <button type="button" class="btn btn-sm btn-outline-red" id="consoleCopyAllBtn" title="Copy all console logs">Copy All</button>
+      <a href="{{ url_for('api_console_download') }}" class="btn btn-sm btn-ghost">Download Logs</a>
+      <button type="button" class="btn btn-sm btn-red" id="consoleClearBtn">Clear Console</button>
+    </div>
+  </div>
+
+  <div class="console-code-wrap">
+    <button type="button" class="floating-copy-btn" id="consoleFloatingCopyBtn" aria-label="Copy Console">Copy</button>
+    <div class="console-output" id="consoleOutput" role="log" aria-live="polite">
+      {% if initial_logs %}
+        {% for entry in initial_logs %}
+          <div class="log-line log-{{ entry.level|lower }}">
+            <span class="log-ts">[{{ entry.timestamp }}]</span>
+            <span class="log-lvl">[{{ entry.level }}]</span>
+            <span class="log-src">[{{ entry.source }}]</span>
+            <span class="log-msg">{{ entry.message }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="log-empty" id="consoleEmptyState">No runtime output recorded yet. Start the server to stream live logs.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Recent Activity -->
+<section class="glass-card">
+  <div class="panel-header">
+    <h2>Recent Activity</h2>
+    <a href="{{ url_for('manage_page') }}" class="btn btn-sm btn-ghost">Manage Server →</a>
+  </div>
+  <div class="activity-list">
+    {% for act in activities %}
+      <div class="activity-row">
+        <span class="activity-badge">{{ act.action }}</span>
+        <span class="activity-detail">{{ act.details }}</span>
+        <span class="activity-time">{{ act.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+      </div>
+    {% else %}
+      <p class="muted-text">No recent events recorded.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/console.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
